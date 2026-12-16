@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://sozalamarketing.com/sitemap.xml

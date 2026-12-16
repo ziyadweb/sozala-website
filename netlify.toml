@@ -1,0 +1,4 @@
+# Netlify: security headers are read from the _headers file at the site root.
+# 404.html is served automatically for missing pages.
+[build]
+  publish = "."
