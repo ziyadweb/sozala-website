@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://sozalamarketing.com/sitemap.xml
+Sitemap: https://ziyadweb.github.io/sozala-website/sitemap.xml

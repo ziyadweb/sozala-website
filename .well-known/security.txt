@@ -1,4 +1,4 @@
 Contact: https://www.instagram.com/sozalamarketing/
 Expires: 2027-12-31T23:59:00.000Z
 Preferred-Languages: fr, en, ar
-Canonical: https://sozalamarketing.com/.well-known/security.txt
+Canonical: https://ziyadweb.github.io/sozala-website/.well-known/security.txt

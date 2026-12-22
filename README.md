@@ -9,8 +9,8 @@ Languages: French (default), English, Arabic (right-to-left). Switch with the FR
    - `whatsapp: "213XXXXXXXXX"` → the form opens WhatsApp with the lead's message already written.
    - `email: "contact@..."` → used if WhatsApp is empty, and shown as a link.
    - With both empty, the form copies the message and opens Instagram DMs to @sozalamarketing.
-2. **Domain** — the placeholder is `https://sozalamarketing.com`. Replace it everywhere with your real domain:
-   `grep -rl "sozalamarketing.com" . | xargs sed -i 's#https://sozalamarketing.com#https://YOUR-DOMAIN#g'`
+2. **Domain** — the placeholder is `https://ziyadweb.github.io/sozala-website`. Replace it everywhere with your real domain:
+   `grep -rl "sozalamarketing.com" . | xargs sed -i 's#https://ziyadweb.github.io/sozala-website#https://YOUR-DOMAIN#g'`
    then run `python3 src/build.py https://YOUR-DOMAIN` (index.html is generated from `src/index.src.html`).
 3. **Copy check** — read the FAQ and Method text once; they describe how Sozala works (ads stay in the client's
    Business Manager, written audit, weekly report). Adjust if any of that is not how you operate.

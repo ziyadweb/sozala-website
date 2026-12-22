@@ -1,5 +1,5 @@
 import sys
-SITE = sys.argv[1] if len(sys.argv)>1 else "https://sozalamarketing.com"
+SITE = sys.argv[1] if len(sys.argv)>1 else "https://ziyadweb.github.io/sozala-website"
 import os
 root=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 def inner(f, cls, label=None):
