@@ -28,7 +28,7 @@
   --paper: #f3f1ec;
   --paper-2: #e7e4dd;
   --mute: #8b8a85;
-  --mute-2: #5f5e5a;
+  --mute-2: #807f7a;
   --line: rgba(243, 241, 236, 0.14);
   --line-dark: rgba(10, 10, 10, 0.14);
   --signal: #3ddc84;
@@ -41,7 +41,7 @@
   --hdr: 72px;
   --ease: cubic-bezier(0.2, 0.7, 0.1, 1);
 
-  --fs-hero: clamp(2.7rem, 7.1vw, 7.4rem);
+  --fs-hero: clamp(3rem, 7.1vw, 7.4rem);
   --fs-h2: clamp(2rem, 4.6vw, 4.4rem);
   --fs-xl: clamp(2.2rem, 6vw, 6.2rem);
 }
@@ -206,8 +206,8 @@ ol, ul { list-style: none; }
 
 /* ---------- Light sections ---------- */
 .light { background: var(--paper); color: var(--ink); }
-.light .sec-label { color: var(--mute-2); }
-.light .muted { color: #9b998f; }
+.light .sec-label { color: #5f5e5a; }
+.light .muted { color: #85837a; }
 
 /* Manifesto */
 .manifesto { padding: clamp(80px, 14vh, 170px) 0; }
@@ -243,7 +243,7 @@ ol, ul { list-style: none; }
 .step { padding: 28px clamp(16px, 2vw, 28px) 8px 0; border-inline-end: 1px solid var(--line-dark); }
 .step + .step { padding-inline-start: clamp(16px, 2vw, 28px); }
 .step:last-child { border-inline-end: 0; }
-.step__n { display: block; font-size: 0.8rem; color: var(--mute-2); margin-bottom: clamp(40px, 8vh, 110px); }
+.step__n { display: block; font-size: 0.8rem; color: #5f5e5a; margin-bottom: clamp(40px, 8vh, 110px); }
 .step__t { font-size: clamp(1.5rem, 2.4vw, 2.2rem); font-weight: 600; letter-spacing: -0.03em; font-stretch: 112%; margin-bottom: 14px; }
 .step p { color: #3f3e3a; font-size: 0.98rem; }
 
@@ -405,9 +405,11 @@ ol, ul { list-style: none; }
   position: fixed; inset-inline-end: 20px; bottom: 20px; z-index: 40;
   width: 52px; height: 52px; display: grid; place-items: center;
   background: var(--paper); color: var(--ink); border: 1px solid var(--paper);
-  transition: background 0.25s var(--ease), color 0.25s var(--ease), transform 0.25s var(--ease);
+  transition: background 0.25s var(--ease), color 0.25s var(--ease), transform 0.35s var(--ease), opacity 0.35s var(--ease);
 }
+.js .wa-fab { opacity: 0; transform: translateY(12px); pointer-events: none; }
+.js .wa-fab.is-shown { opacity: 1; transform: none; pointer-events: auto; }
 .wa-fab svg { width: 24px; height: 24px; }
-.wa-fab:hover { background: var(--ink); color: var(--paper); transform: translateY(-2px); }
+.js .wa-fab.is-shown:hover, .wa-fab:hover { background: var(--ink); color: var(--paper); transform: translateY(-2px); }
 .hdr.menu-open ~ .wa-fab, body:has(.nav.is-open) .wa-fab { display: none; }
 @media print { .wa-fab { display: none; } }

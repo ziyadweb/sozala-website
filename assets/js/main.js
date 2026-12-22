@@ -74,11 +74,13 @@
 
   /* ---------------- Header ---------------- */
   var hdr = document.querySelector(".hdr");
+  var fab = document.querySelector(".wa-fab");
   var lastY = window.scrollY;
   var ticking = false;
   function onScroll() {
     var y = window.scrollY;
     hdr.classList.toggle("is-solid", y > 24);
+    if (fab) fab.classList.toggle("is-shown", y > window.innerHeight * 0.8);
     var menuOpen = nav.classList.contains("is-open");
     hdr.classList.toggle("is-hidden", !menuOpen && y > 400 && y > lastY + 4);
     if (y < lastY - 4 || y < 400) hdr.classList.remove("is-hidden");
