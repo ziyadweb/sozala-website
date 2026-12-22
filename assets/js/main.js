@@ -83,7 +83,7 @@
     var y = window.scrollY;
     hdr.classList.toggle("is-solid", y > 24);
     if (fab) fab.classList.toggle("is-shown", y > window.innerHeight * 0.8);
-    var menuOpen = nav.classList.contains("is-open");
+    var menuOpen = !!nav && nav.classList.contains("is-open");
     hdr.classList.toggle("is-hidden", !menuOpen && y > 400 && y > lastY + 4);
     if (y < lastY - 4 || y < 400) hdr.classList.remove("is-hidden");
     lastY = y;
@@ -97,6 +97,7 @@
   var nav = document.getElementById("nav");
   var burger = document.querySelector(".burger");
   function setMenu(open) {
+    if (!nav || !burger) return;
     nav.classList.toggle("is-open", open);
     burger.setAttribute("aria-expanded", String(open));
     hdr.classList.toggle("menu-open", open);
@@ -106,12 +107,12 @@
       if (first) first.focus();
     }
   }
-  burger.addEventListener("click", function () { setMenu(!nav.classList.contains("is-open")); });
-  nav.addEventListener("click", function (e) {
+  if (burger) burger.addEventListener("click", function () { setMenu(!nav.classList.contains("is-open")); });
+  if (nav) nav.addEventListener("click", function (e) {
     if (e.target.closest("a")) setMenu(false);
   });
   document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape" && nav.classList.contains("is-open")) { setMenu(false); burger.focus(); }
+    if (e.key === "Escape" && nav && nav.classList.contains("is-open")) { setMenu(false); burger.focus(); }
   });
   window.matchMedia("(min-width: 901px)").addEventListener("change", function (m) { if (m.matches) setMenu(false); });
 
@@ -215,6 +216,7 @@
 
   /* ---------------- Lead form ---------------- */
   var form = document.getElementById("lead-form");
+  if (!form) return;
   var status = form.querySelector(".form__status");
   var loadedAt = Date.now();
   var lastSent = 0;
@@ -235,14 +237,11 @@
   function validate() {
     var ok = true;
     form.querySelectorAll(".field").forEach(function (f) { f.classList.remove("is-invalid"); });
-    ["name", "brand", "service", "message"].forEach(function (n) {
-      var el = form.elements[n];
-      var v = clean(el.value, 2000);
-      var bad = !v || (n === "message" && v.length < 2);
-      if (bad) { el.closest(".field").classList.add("is-invalid"); ok = false; }
+    form.querySelectorAll("[required]").forEach(function (el) {
+      if (!clean(el.value, 2000)) { el.closest(".field").classList.add("is-invalid"); ok = false; }
     });
     var phone = form.elements.phone;
-    if (phone.value && !/^[0-9+\s().-]{8,20}$/.test(phone.value)) {
+    if (phone && phone.value && !/^[0-9+\s().-]{8,20}$/.test(phone.value)) {
       phone.closest(".field").classList.add("is-invalid"); ok = false;
     }
     return ok;
@@ -274,18 +273,21 @@
       return;
     }
 
-    var sel = form.elements.service;
-    var budgetEl = form.querySelector('input[name="budget"]:checked');
-    var lines = [
-      t("msg.intro"),
-      "",
-      "• " + clean(form.querySelector('label[for="f-name"]').textContent, 40) + " : " + clean(form.elements.name.value, 80),
-      "• " + clean(form.querySelector('label[for="f-brand"]').textContent, 40) + " : " + clean(form.elements.brand.value, 80)
-    ];
-    if (form.elements.phone.value) lines.push("• Tel : " + clean(form.elements.phone.value, 20));
-    lines.push("• " + clean(form.querySelector('label[for="f-service"]').textContent, 40) + " : " + clean(sel.options[sel.selectedIndex].textContent, 60));
-    if (budgetEl) lines.push("• Budget : " + clean(budgetEl.value, 40));
-    lines.push("", clean(form.elements.message.value, 1200));
+    var lines = [t(form.getAttribute("data-intro") || "msg.intro"), ""];
+    var longText = "";
+    Array.prototype.forEach.call(form.elements, function (el) {
+      if (!el.name || el.name === "website" || el.type === "submit") return;
+      if ((el.type === "radio" || el.type === "checkbox") && !el.checked) return;
+      var val = el.tagName === "SELECT" ? (el.value ? el.options[el.selectedIndex].textContent : "") : el.value;
+      val = clean(val, el.tagName === "TEXTAREA" ? 1200 : 120);
+      if (!val) return;
+      if (el.tagName === "TEXTAREA") { longText = val; return; }
+      var field = el.closest(".field");
+      var lab = field ? field.querySelector("label, legend") : null;
+      var name = el.type === "radio" && lab && lab.tagName !== "LEGEND" ? field.querySelector("legend") : lab;
+      lines.push("• " + clean(name ? name.textContent : el.name, 50) + " : " + val);
+    });
+    if (longText) lines.push("", longText);
     var text = lines.join("\n");
 
     lastSent = Date.now();
