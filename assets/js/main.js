@@ -27,6 +27,7 @@
   textNodes.forEach(function (el) { original.set(el, el.textContent); });
   ariaNodes.forEach(function (el) { original.set(el.getAttribute("data-i18n-aria") + "@aria", el.getAttribute("aria-label")); });
   var current = "fr";
+  var onLangChange = function () {};
 
   function t(key) {
     var d = DICT[current] || {};
@@ -54,6 +55,7 @@
     document.querySelectorAll(".lang button").forEach(function (b) {
       b.setAttribute("aria-pressed", String(b.getAttribute("data-lang") === lang));
     });
+    onLangChange();
     if (persist) {
       try { localStorage.setItem("sozala-lang", lang); } catch (e) { /* storage blocked */ }
     }
@@ -150,24 +152,45 @@
     reveals.forEach(function (el) { el.classList.add("is-in"); });
   }
 
-  /* ---------------- Console counters ---------------- */
-  var fmt = new Intl.NumberFormat("fr-FR");
+  /* ---------------- Animated figures ---------------- */
+  var LOCALES = { fr: "fr-FR", en: "en-GB", ar: "fr-FR" }; // Arabic UI keeps Latin digits for figures
+  function formatFig(el, v) {
+    var loc = LOCALES[current] || "fr-FR";
+    var f = el.getAttribute("data-fmt");
+    var out;
+    if (f === "eur") out = new Intl.NumberFormat(loc, { style: "currency", currency: "EUR", minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(v);
+    else if (f === "eur0") out = new Intl.NumberFormat(loc, { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(v);
+    else if (f === "pct") out = new Intl.NumberFormat(loc, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(v) + (loc === "fr-FR" ? "\u202f%" : "%");
+    else if (f === "m") out = new Intl.NumberFormat(loc, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(v) + " M";
+    else out = new Intl.NumberFormat(loc).format(Math.round(v));
+    if (el.hasAttribute("data-plus")) out += "+";
+    return out;
+  }
+  function finalFig(el) { el.textContent = formatFig(el, parseFloat(el.getAttribute("data-count")) || 0); el.dataset.done = "1"; }
   function runCounter(el) {
-    var target = parseInt(el.getAttribute("data-count"), 10) || 0;
-    var suffix = el.getAttribute("data-suffix") || "";
-    if (reduceMotion) { el.textContent = fmt.format(target) + suffix; return; }
+    var target = parseFloat(el.getAttribute("data-count")) || 0;
+    if (reduceMotion) { finalFig(el); return; }
     var start = null, dur = 1600;
     function step(ts) {
       if (!start) start = ts;
       var p = Math.min((ts - start) / dur, 1);
       var eased = 1 - Math.pow(1 - p, 3);
-      el.textContent = fmt.format(Math.round(target * eased)) + suffix;
-      if (p < 1) requestAnimationFrame(step);
+      if (p < 1) { el.textContent = formatFig(el, target * eased); requestAnimationFrame(step); }
+      else finalFig(el);
     }
     requestAnimationFrame(step);
   }
-  var counters = document.querySelectorAll("[data-count]");
-  setTimeout(function () { counters.forEach(runCounter); }, 600);
+  var counters = Array.prototype.slice.call(document.querySelectorAll("[data-count]"));
+  counters.forEach(function (el) { el.textContent = formatFig(el, 0); });
+  if ("IntersectionObserver" in window) {
+    var figObs = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) { figObs.unobserve(en.target); setTimeout(function () { runCounter(en.target); }, 250); }
+      });
+    }, { threshold: 0.4 });
+    counters.forEach(function (el) { figObs.observe(el); });
+  } else { counters.forEach(finalFig); }
+  onLangChange = function () { counters.forEach(function (el) { if (el.dataset.done) finalFig(el); }); };
 
   /* ---------------- Year ---------------- */
   document.querySelectorAll(".js-year").forEach(function (el) { el.textContent = String(new Date().getFullYear()); });
