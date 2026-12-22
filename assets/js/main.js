@@ -213,7 +213,7 @@
     ["name", "brand", "service", "message"].forEach(function (n) {
       var el = form.elements[n];
       var v = clean(el.value, 2000);
-      var bad = !v || (n === "message" && v.length < 10);
+      var bad = !v || (n === "message" && v.length < 2);
       if (bad) { el.closest(".field").classList.add("is-invalid"); ok = false; }
     });
     var phone = form.elements.phone;
@@ -236,10 +236,14 @@
   form.addEventListener("submit", function (e) {
     e.preventDefault();
     // Bot traps: hidden honeypot filled, or submitted faster than a human could.
-    if (form.elements.website.value || Date.now() - loadedAt < 2500) { setStatus(t("msg.invalid"), true); return; }
+    if (form.elements.website.value || Date.now() - loadedAt < 1500) { return; }
     if (Date.now() - lastSent < 20000) { setStatus(t("msg.rate"), true); return; }
     if (!validate()) {
-      setStatus(t("msg.invalid"), true);
+      var names = Array.prototype.map.call(form.querySelectorAll(".field.is-invalid"), function (f) {
+        var l = f.querySelector("label, legend");
+        return l ? l.textContent.trim() : "";
+      }).filter(Boolean);
+      setStatus(t("msg.invalid") + (names.length ? " (" + names.join(", ") + ")" : ""), true);
       var firstBad = form.querySelector(".is-invalid input, .is-invalid select, .is-invalid textarea");
       if (firstBad) firstBad.focus();
       return;

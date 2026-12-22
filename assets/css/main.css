@@ -298,6 +298,7 @@ ol, ul { list-style: none; }
 .field textarea { resize: vertical; min-height: 110px; }
 .field input:focus, .field select:focus, .field textarea:focus { border-bottom-color: var(--paper); }
 .field.is-invalid input, .field.is-invalid select, .field.is-invalid textarea { border-bottom-color: #ff6b5e; }
+.field.is-invalid label { color: #ff6b5e; }
 .chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
 .chips label { cursor: pointer; letter-spacing: 0; text-transform: none; font-size: 0.9rem; color: var(--paper); }
 .chips input { position: absolute; opacity: 0; width: 1px; height: 1px; }
